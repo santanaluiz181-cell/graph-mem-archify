@@ -291,6 +291,7 @@
         <span class="tag g">01 // Graphify AST (0 Tokens)</span>
         <span class="tag c">02 // Claude-Mem (:37777)</span>
         <span class="tag b">03 // Archify Interactive HTML</span>
+        <span class="tag g">04 // Offline Queue + Kitsune Anti-429</span>
       </div>
       <h1>Map any codebase once. Persist it in memory. Explore it visually.</h1>
       <p class="subtitle">
@@ -367,6 +368,43 @@
             <div id="insSymbols"></div>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section id="resilience">
+      <div class="section-head">
+        <div>
+          <h2>Zero-Quota Resilience: Offline Queue &amp; Kitsune Anti-429</h2>
+          <p style="margin:6px 0 0;color:var(--muted);font-size:15px;">
+            Three-tier zero-loss persistence so decisions and verified facts survive HTTP <code>429</code> rate limits and quota cooldowns.
+          </p>
+        </div>
+        <a class="btn primary" href="https://github.com/santanaluiz181-cell/kitsune-router" target="_blank" rel="noopener">Kitsune Router →</a>
+      </div>
+
+      <div class="credits">
+        <div class="credit-card">
+          <span class="mono" style="font-size:12px;font-weight:700;color:var(--coral);">TIER 1 // LIVE FAILOVER</span>
+          <strong style="font-size:18px;">Kitsune Router (:4319/v1)</strong>
+          <span style="font-size:14px;color:var(--muted);">Round-robin rotation across NVIDIA NIM, Google AI Studio, OpenRouter, Pollinations, and local Ollama keeps <code>@claude-mem</code> running past HTTP 429.</span>
+        </div>
+
+        <div class="credit-card">
+          <span class="mono" style="font-size:12px;font-weight:700;color:var(--green);">TIER 2 // ZERO-TOKEN BUFFER</span>
+          <strong style="font-size:18px;">Offline Queue (.memory-os/offline_queue.md)</strong>
+          <span style="font-size:14px;color:var(--muted);">Append-only <code>MEM-YYYYMMDD-NN</code> blocks written directly to disk with built-in <code>SecurityGuard</code> blocking API keys, tokens, and CPF patterns.</span>
+        </div>
+
+        <div class="credit-card">
+          <span class="mono" style="font-size:12px;font-weight:700;color:var(--blue);">TIER 3 // DEDUP REPLAY</span>
+          <strong style="font-size:18px;">queue replay (--local-only | :37777)</strong>
+          <span style="font-size:14px;color:var(--muted);">Checks existing observations and FTS5 facts via Jaccard similarity to skip duplicates, defers on 429, and never deletes historical entries.</span>
+        </div>
+      </div>
+
+      <div class="cmd-box" style="margin-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;">
+        <code id="queueCmd">node src/cli.mjs queue add --project MyRepo --title "ADR" --text "Facts" &amp;&amp; node src/cli.mjs queue replay --local-only</code>
+        <button id="copyQueueBtn" class="btn" type="button">Copy</button>
       </div>
     </section>
 
@@ -487,6 +525,13 @@
 
     document.getElementById('copyBtn').addEventListener('click', async (e) => {
       const txt = document.getElementById('cliCmd').textContent;
+      try { await navigator.clipboard.writeText(txt); } catch {}
+      e.target.textContent = 'Copied ✓';
+      setTimeout(() => (e.target.textContent = 'Copy'), 1500);
+    });
+
+    document.getElementById('copyQueueBtn')?.addEventListener('click', async (e) => {
+      const txt = document.getElementById('queueCmd').textContent;
       try { await navigator.clipboard.writeText(txt); } catch {}
       e.target.textContent = 'Copied ✓';
       setTimeout(() => (e.target.textContent = 'Copy'), 1500);

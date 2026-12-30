@@ -1,14 +1,14 @@
 {
   "name": "graph-mem-archify",
-  "version": "1.0.0",
-  "description": "Unified AST Knowledge Graph (Graphify) + Persistent Agent Memory (Claude-Mem) + Interactive HTML Architecture Diagrams (Archify) — 65-85% token reduction.",
+  "version": "3.0.0",
+  "description": "Unified AST Knowledge Graph (Graphify) + Persistent Agent Memory (Claude-Mem) + Interactive HTML Architecture Diagrams (Archify) + Memory OS (7-layer local memory engine).",
   "type": "module",
   "main": "./src/cli.mjs",
   "bin": {
     "graph-mem-archify": "./src/cli.mjs"
   },
   "scripts": {
-    "test": "node --test tests/pipeline.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "index": "node src/cli.mjs ."
   },
   "keywords": [
@@ -19,10 +19,13 @@
     "knowledge-graph",
     "agent-skill",
     "ponytail",
-    "architecture-diagram"
+    "architecture-diagram",
+    "memory-os",
+    "fts5",
+    "sqlite"
   ],
   "license": "MIT",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.5.0"
   }
 }

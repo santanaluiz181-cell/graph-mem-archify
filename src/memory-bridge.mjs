@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { appendOfflineMemory } from './offline-queue.mjs';
 
 /**
  * Compress a .graphify.json topology into a compact Markdown digest (.graphify_memory.md)
@@ -63,11 +64,16 @@ export function distillGraphForMemory(graph, projectName) {
 /**
  * Save .graphify_memory.md locally and optionally push to a running claude-mem daemon.
  */
-export async function persistToClaudeMem(targetDir, digest, { port = 37777, pushRemote = true } = {}) {
+export async function persistToClaudeMem(
+  targetDir,
+  digest,
+  { port = 37777, pushRemote = true, fallbackToQueue = false, queueFilePath } = {}
+) {
   const mdPath = path.join(path.resolve(targetDir), '.graphify_memory.md');
   fs.writeFileSync(mdPath, digest.markdown, 'utf8');
 
   let daemonStatus = 'skipped';
+  let queuedId = null;
   if (pushRemote) {
     try {
       const controller = new AbortController();
@@ -90,5 +96,17 @@ export async function persistToClaudeMem(targetDir, digest, { port = 37777, push
     }
   }
 
-  return { mdPath, daemonStatus };
+  const shouldQueue = fallbackToQueue && (daemonStatus === 'offline' || daemonStatus === 'http_429' || /^http_5\d\d$/.test(daemonStatus));
+  if (shouldQueue) {
+    const queued = appendOfflineMemory(targetDir, {
+      project: path.basename(path.resolve(targetDir)),
+      title: digest.title,
+      text: digest.markdown,
+      metadata: { source: 'memory-bridge', daemon_status: daemonStatus },
+      filePath: queueFilePath,
+    });
+    queuedId = queued.id;
+  }
+
+  return { mdPath, daemonStatus, ...(queuedId ? { queuedId } : {}) };
 }

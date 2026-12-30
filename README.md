@@ -12,6 +12,8 @@
   <img src="https://img.shields.io/badge/AST_Indexing-0_LLM_Tokens-1D7447?style=for-the-badge" alt="Zero Token Indexing" />
   <img src="https://img.shields.io/badge/Memory-Claude--Mem_37777-D96B43?style=for-the-badge" alt="Claude-Mem" />
   <img src="https://img.shields.io/badge/Diagrams-Archify_HTML-0EA5A4?style=for-the-badge" alt="Archify HTML" />
+  <a href="https://github.com/santanaluiz181-cell/kitsune-router"><img src="https://img.shields.io/badge/Anti--429-Kitsune_Router-FF7D26?style=for-the-badge" alt="Kitsune Router Anti-429" /></a>
+  <img src="https://img.shields.io/badge/Offline_Queue-Zero_Loss-10B981?style=for-the-badge" alt="Offline Queue Zero Loss" />
 </p>
 
 <p align="center">
@@ -54,6 +56,43 @@ This project is explicitly a **synthesis and bridge** inspired by and built atop
      ├─────────────────────► [src/memory-bridge.mjs] ──► .graphify_memory.md + claude-mem (:37777)
      │
      └─────────────────────► [src/archify-diagram.mjs] ─► .archify/architecture.html (Interactive Map)
+```
+
+---
+
+## 3-Tier Zero-Loss Resilience: Kitsune Router + Offline Memory Queue (`queue`)
+
+Never lose an architectural decision or session finding when an LLM provider returns HTTP `429` or enters quota cooldown:
+
+| Tier | Component | Role |
+| :--- | :--- | :--- |
+| **Tier 1** | **@claude-mem (`:37777`) + [Kitsune Router](https://github.com/santanaluiz181-cell/kitsune-router) (`:4319/v1`)** | Round-robin multi-provider failover across live free/local slots so observation capture keeps running. |
+| **Tier 2** | **Offline Memory Queue (`.memory-os/offline_queue.md`)** | Append-only Markdown buffer (`MEM-YYYYMMDD-NN`, `0` LLM tokens) with automatic secret/CPF `SecurityGuard` whenever all providers hit cooldown/429. |
+| **Tier 3** | **Dedup Replay (`queue replay`)** | Scans target (`GET /api/search` + SQLite FTS5) with Jaccard similarity to avoid duplicates, persists missing entries, and leaves `429`/offline items `pendente`. |
+
+```bash
+# Offline queue commands (zero tokens, zero secrets)
+node src/cli.mjs queue init --root .
+node src/cli.mjs queue add --project MyProject --title "Keep SQLite WAL" --text "Concurrent reads verified." --root .
+node src/cli.mjs queue list --status pending --root .
+
+# Replay to claude-mem (:37777) with deduplication, or persist locally to Memory OS SQLite FTS5
+node src/cli.mjs queue replay --port 37777 --root .
+node src/cli.mjs queue replay --local-only --root .
+```
+
+### Memory OS v3.0 Commands (Layers 3 to 6)
+
+```bash
+# Structured facts (SQLite WAL + FTS5 + Bayesian trust)
+node src/cli.mjs fact add "Gateway listens on port 4319" --category project --entities "kitsune,gateway" --root .
+node src/cli.mjs fact search "gateway port" --limit 5 --root .
+node src/cli.mjs fact feedback 1 --helpful --root .
+
+# Cross-session Fabric, incremental SHA-256 Wiki & surgical context injector
+node src/cli.mjs fabric write --type decision --summary "Enable offline queue" --entities "memory,queue" --root .
+node src/cli.mjs wiki sync --root .
+node src/cli.mjs inject "offline queue replay" --root .
 ```
 
 ---

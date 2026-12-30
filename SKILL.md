@@ -1,102 +1,86 @@
 ---
 name: graph-mem-archify
-description: Fuses deterministic AST Knowledge Graphs (Graphify + PonyTail), Persistent Cross-Session Memory (@claude-mem MCP + Billion Context), and Interactive HTML Architecture Diagrams (Archify) into one token-saving pipeline (>65% to 85% reduction). Supersedes and incorporates 100% of graphify-claude-mem.
-version: 2.0.0
+description: "5-pillar AST & Memory OS: Graphify, @claude-mem, Archify, TokenEconomizer & 7-layer local memory (FTS5 facts, fabric, wiki, ground truth)."
+version: 3.0.0
 author: NEXUS OMEGA / Luiz Antonio Santana / SuperAntigravityTJTO
-tags: [ast, code-graph, memory, tokens, optimization, claude-mem, graphify, archify, ponytail, diagram]
+tags: [ast, code-graph, memory-os, tokens, claude-mem, graphify, archify, ponytail, tokeneconomizer, fts5, fabric, wiki, ground-truth]
 ---
+# Graph-Mem-Archify v3.0 (`/graph-mem-archify` & `/graphify-mem`)
 
-# Graph-Mem-Archify (`/graph-mem-archify` & `/graphify-mem`)
-
-A unified Agent Skill built by combining the strengths of three pioneering open-source projects and absorbing 100% of the legacy **`graphify-claude-mem`** bridge:
-- **[Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify)** — deterministic AST knowledge graph & dependency centrality (zero vector store, zero LLM tokens for indexing).
-- **[thedotmack/claude-mem](https://github.com/thedotmack/claude-mem)** — persistent cross-session observation memory & compression (`localhost:37777` / MCP).
-- **[tt-a1i/archify](https://github.com/tt-a1i/archify)** — interactive standalone HTML architecture diagrams (`Sequence`, `Data Flow`, `Path Trace`, `Lens`, clickable code links).
-
----
-
-## 1. O Problema Resolvido: Desperdício de Tokens de Boot & Descoberta
-
-Em projetos médios e grandes, agentes de IA gastam de **5.000 a 30.000 tokens em cada sessão** apenas descobrindo onde estão as funções, classes e arquivos, fazendo dezenas de chamadas cegas a `dir`, `find`, `grep` e `read_file` em arquivos inteiros de 500+ linhas.
-
-1. **Graphify** resolve a descoberta estrutural sem ler 1.000+ arquivos brutos.
-2. **Claude-Mem** persiste os Hubs destilados e os ponteiros `arquivo:linha` entre sessões (`65–85%` de redução de tokens), formando com **Billion Context** a Tríade de Hiper-Economia de Tokens (rollup hierárquico com compressão progressiva de histórico).
-3. **Archify** converte esse grafo comprimido em um mapa HTML interativo vivo para engenheiros humanos — sem escanear os arquivos brutos duas vezes.
+Unified 5-Pillar Local Memory & Token Economy Engine (100% local, zero Docker, zero external API keys):
+1. **Graphify (`src/indexer.mjs`):** deterministic AST knowledge graph & hub centrality (`.graphify.json`).
+2. **@claude-mem (`src/memory-bridge.mjs`):** persistent cross-session observation memory (`:37777` / MCP).
+3. **Archify (`src/archify-diagram.mjs`):** interactive standalone HTML5 architecture diagrams (`.archify/architecture.html`).
+4. **Microsoft TokenEconomizer:** repo micro-skills (`~/.tokeneconomizer`), tool pruning & loop guard (`r=1`).
+5. **Memory OS (`src/memory-os.mjs`, `fabric.mjs`, `wiki-curator.mjs`, `context-injector.mjs`, MIT from `ClaudioDrews/memory-os`):** 7-layer local memory operating system on Node `node:sqlite` (WAL + FTS5) with Bayesian trust scoring, cross-session Fabric, incremental SHA-256 Wiki, surgical hybrid RRF injection, and **Layer 7 Ground Truth**.
 
 ---
 
-## 2. A Solução: Topologia Indexada + Injeção na Memória Persistente + Diagrama Vivo
+## 1. Layer 7: Ground Truth Hierarchy & Pre-Action Protocol (Mandatory)
 
-O pipeline opera em quatro etapas determinísticas:
+Never treat a question as novel when verified memory is already injected or indexed:
 
-```
-[Código-Fonte]
-  → [src/indexer.mjs (ou tools/graphify-indexer.mjs) → .graphify.json]
-  → [src/memory-bridge.mjs (ou tools/graphify_claude_mem.mjs) → .graphify_memory.md + @claude-mem MCP]
-  → [src/archify-diagram.mjs → .archify/architecture.html]
-  → [Navegação Cirúrgica PonyTail]
-```
+| Rank | Source | Authority |
+| --- | --- | --- |
+| **1** | **Terminal / Runtime Output** | Ground Truth for live system & test state |
+| **2** | **Injected Memory (`[graph]`, `[facts]`, `[fabric]`, `[wiki]`, `@claude-mem`)** | Ground Truth for project context, architecture & prior decisions |
+| **3** | **Official Docs** | Authoritative for APIs & version-specific syntax |
+| **4** | **Model Training Memory** | Reference only — always verify against 1–3 |
 
-1. **Graphify Indexer (`src/indexer.mjs` / `tools/graphify-indexer.mjs`):**
-   Varre a codebase em milissegundos, gerando `.graphify.json` com nós, dependências, números de linha exatos de símbolos e cálculo de centralidade de nós (`InDegree`/`OutDegree`).
-2. **Compressor & Bridge (`src/memory-bridge.mjs` / `tools/graphify_claude_mem.mjs`):**
-   Filtra os **15 maiores Hubs** da arquitetura e as **60 funções/classes principais** com ponteiros `arquivo:linha`, salvando `.graphify_memory.md` e no cofre `memories/<Projeto>.graphify_memory.md`.
-3. **Persistência no Claude-Mem (`save_memory` & `work_state_write`):**
-   Injeta o mapa sob o título `graphify_ast_topology` / `graphify_ast_<Projeto>`. Nas sessões seguintes, o agente recebe ou consulta essa memória sem precisar reler nenhum arquivo bruto.
-4. **Gerador Visual Archify (`src/archify-diagram.mjs`):**
-   Transforma `.graphify.json` e `.graphify_memory.md` em um diagrama HTML5 standalone interativo (`.archify/architecture.html`) com **Path Trace**, **Lens Slider**, busca de símbolos e links diretos de código.
-5. **Navegação PonyTail:**
-   O agente abre apenas um recorte cirúrgico de 30 linhas (`StartLine`/`EndLine`) ao redor da linha indicada pelo mapa.
+**Pre-Action Loop:** `Inventory` (check injected blocks + `.graphify_memory.md`) -> `Match` (locate exact symbol/fact) -> `Use/Declare` (cite or feed back via `fact feedback`) -> `Act` (read `~30`-line slice around `symbol:line`, never whole 500+ line files).
 
 ---
 
-## 3. Comandos e Uso
+## 2. CLI Commands (`E:\Downloads_C\graph-mem-archify\src\cli.mjs`)
 
-### Executar o Pipeline Completo (AST + Claude-Mem + Archify HTML):
-```bash
-npx graph-mem-archify . --project <NomeDoProjeto>
-# Ou diretamente via CLI local:
-node src/cli.mjs /caminho/do/repo --project <NomeDoProjeto> --out .archify/architecture.html
+### AST + Archify Pipeline (Original)
+```powershell
+$GMA = "E:\Downloads_C\graph-mem-archify\src\cli.mjs"
+node $GMA . --project <NomeDoProjeto> --out .archify/architecture.html
 ```
 
-### Compatibilidade 1:1 com o Comando Legado (`graphify-claude-mem`):
-```bash
-node tools/graphify_claude_mem.mjs . --project <NomeDoProjeto>
+### Memory OS Engine (Layer 3–6)
+```powershell
+# Layer 3 — Structured Facts (SQLite WAL + FTS5 + Bayesian Trust + Decay)
+node $GMA fact add "API runs on Hono :4320" --category project --entities "hono,api" --tags "runtime" --root .
+node $GMA fact search "Hono port" --limit 5 --root .
+node $GMA fact probe hono --root .
+node $GMA fact reason "hono,api" --root .
+node $GMA fact feedback 1 --helpful --root .
+node $GMA fact contradict --root .
+node $GMA fact decay --days 30 --dry-run --root .
+
+# Layer 4 — Icarus Fabric (Cross-Session Markdown Entries)
+node $GMA fabric write --type decision --summary "Use SQLite WAL" --entities "sqlite,memory" --root .
+node $GMA fabric recall "SQLite WAL" --root .
+node $GMA fabric brief --root .
+
+# Layer 6 — Self-Curating Wiki (SHA-256 Incremental)
+node $GMA wiki init --root .
+node $GMA wiki sync --root .
+node $GMA wiki search "architecture" --root .
+
+# Layer 5 — Surgical Context Injector (Social Closer Gate + Hybrid RRF)
+node $GMA inject "fix BM25 query" --root .
+
+# Offline Memory Queue (zero-loss append-only fallback for HTTP 429 / cooldowns)
+node $GMA queue init --root .
+node $GMA queue add --project MyProject --title "Decision title" --text "Verified facts without secrets" --root .
+node $GMA queue list --status pending --root .
+node $GMA queue replay --port 37777 --root .
+node $GMA queue replay --local-only --root .
 ```
 
-### Consultar a Memória no Agente (sem ler arquivos):
-```markdown
-1. O agente consulta a ferramenta MCP `mem_search` (`graphify_ast_topology` / `graphify_ast_<Projeto>`) ou lê `.graphify_memory.md` / `memories/<Projeto>.graphify_memory.md`.
-2. Abre `.archify/architecture.html` quando precisar de rastreamento visual de caminhos (`Path Trace: ON`).
-3. Localiza o símbolo desejado e sua linha exata.
-```
-
-### Leitura Cirúrgica PonyTail (Regra Inviolável):
-```typescript
-// NUNCA ler o arquivo inteiro:
-read_file({ Path: "tools/render-anything-engine/sdk/ui/src/wire.ts" }) // PROIBIDO!
-
-// SEMPRE ler a fatia de ~30 linhas indicada no grafo:
-read_file({ 
-  Path: "tools/render-anything-engine/sdk/ui/src/wire.ts", 
-  StartLine: 18, 
-  EndLine: 50 
-}) // ECONOMIA DE 90% DE TOKENS!
-```
+### Offline Queue Rule (HTTP 429 / Observer Cooldown)
+- Whenever `@claude-mem` reports a quota cooldown or HTTP `429`, append durable decisions and verified facts via `queue add` (`status: pendente`, sequential `MEM-YYYYMMDD-NN`).
+- `SecurityGuard` blocks API keys (`AIza`, `nvapi-`, `sk-*`, `ghp_`, `ya29`), private keys, and CPF patterns before disk writes.
+- After recovery (or with `--local-only`), run `queue replay`: duplicates are skipped (`duplicata evitada`), `429`/offline items stay `pendente`, and historical synced blocks are never deleted.
 
 ---
 
-## 4. Cofre de Memórias Migradas (`memories/`)
+## 3. Progressive Disclosure References
 
-Todas as topologias e observações do antigo `graphify-claude-mem` estão integralmente preservadas em `memories/`:
-- `memories/SuperAntigravityTJTO.graphify_memory.md` (`2500` arquivos, `10836` arestas, Hubs e ponteiros `tools/*`)
-- `memories/AntigravityDashboard.graphify_memory.md` (Topologia completa do workspace Antigravity Dashboard)
-- `memories/MeuAmigoJornalista.graphify_memory.md` (Topologia completa do Meu Amigo Jornalista)
-- `memories/CLAUDE_MEM_VAULT.md` (Observações `#111`, `#117`, `#153`, `#157` consolidadas)
+- [memory-os-7layers.md](./references/memory-os-7layers.md): Architecture of all 7 local layers, SQLite FTS5 schema, Bayesian trust formula, Fabric, and SHA-256 Wiki.
+- [ground-truth-protocol.md](./references/ground-truth-protocol.md): Conflict resolution rules, Social Closer Gate, and `fact_feedback` discipline.
 
----
-
-## 5. Benefícios Comprovados
-- **Economia de Tokens:** `>65% a 85%` de redução de tokens de entrada em sessões de refatoração, arquitetura e auditoria.
-- **Velocidade:** Elimina `10 a 25` tool calls mecânicas de busca no boot da conversa.
-- **Conformidade Judiciária TJTO:** Roda `100%` local (SQLite/Daemon MCP na porta `37777`), sem envio de minutas, processos ou código confidencial para clouds externas.
+**Conformidade TJTO / MJ:** Zero envio de autos, chaves ou dados para nuvem externa; tudo persiste localmente em `.memory-os/`, `.graphify.json`, `.archify/` e `@claude-mem` (`:37777`).
